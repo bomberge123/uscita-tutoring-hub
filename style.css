@@ -123,3 +123,19 @@ aside{position:sticky;top:18px;box-shadow:var(--shadow);border-color:var(--line)
 :where(button,a,input,select,textarea,[tabindex="0"]):focus-visible{outline:3px solid #8a5700!important;outline-offset:3px!important}
 .view:focus,.view h2:focus,#main-content:focus{outline:none}
 @media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Version 19: visual contrast, form feedback, reflow and readable controls */
+:root{--accessible-muted:#55515b;--accessible-border:#847a76}
+.muted,.timer small,.resource-card small,.tile span,.tlc-tile span,.resource-card p,footer{color:var(--accessible-muted)}
+#miniFocusSummary,.global-activity-banner,.ai-combined .ai-try-label{color:#514b50}
+input,textarea,select,.unified-controls .filter-fields input,.unified-controls .filter-fields select,.conversation-controls .filter-fields select,.conversation-controls .filter-fields input{color:#262126;border-color:var(--accessible-border)}
+input::placeholder,textarea::placeholder{color:#59545b;opacity:1}
+:where(button,a,input,textarea,select):focus-visible{outline:3px solid #805000!important;outline-offset:3px!important}
+:where(input,textarea,select)[aria-invalid="true"]{border:2px solid #9b1c1c!important;box-shadow:0 0 0 2px #fff1ed}
+.form-error{color:#8c1515!important;font-weight:700;border-left:4px solid #9b1c1c;padding:10px 12px;background:#fff4f2;border-radius:4px}
+button,.primary,.secondary,.nav,.finder-chip{min-height:40px}
+:where(.resource-card,.panel,.tile,.tlc-mini,.conversation-quick-actions>*,.timer,.session-goal){min-width:0;overflow-wrap:anywhere}
+:where(input,textarea,select){max-width:100%}
+@media(max-width:600px){.layout{padding:0 12px}.panel,.resource-card,.tlc-feature{padding:16px}.session-command{grid-template-columns:minmax(0,1fr)!important}.session-goal{align-items:stretch}.session-goal input{width:100%}.summary-actions button{max-width:100%}.ai-resource-line{flex-wrap:wrap}.timer-actions{width:100%}.global-activity-banner{overflow-wrap:anywhere}}
+@media(max-width:400px){.focus-line{flex-wrap:wrap}.resource-actions button{flex:1 1 auto}.nav{padding:11px}.clock{font-size:clamp(28px,8vw,42px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}

@@ -278,15 +278,33 @@ document.getElementById('newSession').addEventListener('click',startNewSession);
 document.getElementById('newSessionAfter').addEventListener('click',startNewSession);
 document.getElementById('reviewSummary').addEventListener('click',()=>{if(activeActivity){const finish=confirm('An activity timer is still running. Select OK to finish the activity and review your summary, or Cancel to keep timing.');if(!finish)return;finishActivity();}showView('report');});
 document.getElementById('submitReport').addEventListener('click',()=>{
- const topic=document.getElementById('topic').value.trim();
- const notes=['teachingNotes','languageNotes','cultureNotes'].some(id=>document.getElementById(id).value.trim());
  const status=document.getElementById('submissionStatus');
- if(!topic||!notes){status.textContent='Add a session topic and at least one TLC note before submitting.';return;}
+ const ids=['topic','teachingNotes','languageNotes','cultureNotes','conversationNotes','uscEmail'];
+ ids.forEach(id=>document.getElementById(id)?.removeAttribute('aria-invalid'));
+ const topic=document.getElementById('topic').value.trim();
+ const noteIds=['teachingNotes','languageNotes','cultureNotes'];
+ const notes=noteIds.some(id=>document.getElementById(id).value.trim());
  const hasConversation=conversationPromptLog.length>0||activityHistory.some(x=>x.area==='Conversation');
- if(hasConversation&&!document.getElementById('conversationNotes').value.trim()){status.textContent='Add conversation reflections in Session Notes before submitting.';return;}
- const email=document.getElementById('uscEmail').value.trim();
- if(email&&!document.getElementById('uscEmail').checkValidity()){status.textContent='Please enter a valid uSC email address or leave it blank.';return;}
- status.textContent='Simulation complete: Report prepared for the program administrator'+(email?' and a copy for '+email:' and the uSC')+'. No email was actually sent.';
+ const email=document.getElementById('uscEmail');
+ let error='',target='';
+ if(!topic){error='Enter a session topic before submitting.';target='topic';}
+ else if(!notes){error='Add at least one Teaching, Language, or Culture reflection before submitting.';target='teachingNotes';}
+ else if(hasConversation&&!document.getElementById('conversationNotes').value.trim()){error='Add a Conversations reflection before submitting.';target='conversationNotes';}
+ else if(email.value.trim()&&!email.checkValidity()){error='Enter a valid uSC email address, or leave it blank.';target='uscEmail';}
+ if(error){
+   const field=document.getElementById(target);
+   field.setAttribute('aria-invalid','true');
+   status.textContent='Please correct the following: '+error;
+   status.classList.add('form-error');
+   showView('notes');
+   if(target==='uscEmail')showView('report');
+   field.focus();
+   field.scrollIntoView({block:'center',behavior:'auto'});
+   return;
+ }
+ status.classList.remove('form-error');
+ status.textContent='Simulation complete: Report prepared for the program administrator'+(email.value.trim()?' and a copy for '+email.value.trim():' and the uSC')+'. No email was actually sent.';
+ status.focus();
 });
 
 
