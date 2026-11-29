@@ -134,7 +134,7 @@ function sendDemoQuestion(question){
  const add=document.createElement('button');add.type='button';add.className='secondary small';function sync(){add.textContent=demoLogFor(id).log.includes(id)?'✓ Added':'Add to session';}sync();add.addEventListener('click',()=>{demoLogFor(id).toggle(id);sync();});actions.append(view,add);line.append(content,actions);bubble.append(line);});}
 }
 document.getElementById('aiForm').addEventListener('submit',event=>{event.preventDefault();const field=document.getElementById('aiInput');sendDemoQuestion(field.value);field.value='';field.focus();});
-document.querySelectorAll('[data-ai-prompt]').forEach(button=>button.addEventListener('click',()=>sendDemoQuestion(button.dataset.aiPrompt)));
+document.querySelectorAll('[data-ai-prompt]').forEach(button=>button.addEventListener('click',()=>{const input=document.getElementById('aiInput');input.value=button.dataset.aiPrompt;input.focus();}));
 document.getElementById('aiClear').addEventListener('click',()=>{const root=document.getElementById('aiMessages');root.replaceChildren();appendAiBubble('assistant','Conversation cleared. Choose a prompt to explore another example.');});
 
 // Persistent activity banner action.
@@ -175,7 +175,7 @@ function renderUnifiedLibrary(){
   const view=document.createElement('button');view.className='secondary';view.textContent=expandedResourceKey===key?'Close activity':'View activity';view.setAttribute('aria-expanded',String(expandedResourceKey===key));view.addEventListener('click',()=>{expandedResourceKey=expandedResourceKey===key?null:key;renderUnifiedLibrary();});
   const add=document.createElement('button');add.className='primary';const access=resourceLogAccess(r);
   const update=()=>{add.textContent=access.get().includes(r.id)?'✓ Added':'＋ Add to session';add.setAttribute('aria-pressed',String(access.get().includes(r.id)));};
-  update();add.addEventListener('click',()=>{access.toggle();update();});actions.append(view,add);card.append(top,title,desc,time,actions);
+  update();add.addEventListener('click',()=>{access.toggle();update();});const startTimer=document.createElement('button');startTimer.className='secondary';startTimer.type='button';startTimer.textContent=activeActivity?.area===r.area&&activeActivity?.id===r.id?'Finish Activity':'Start Activity';startTimer.addEventListener('click',()=>{startActivity(r.area,r);renderUnifiedLibrary();});actions.append(view,startTimer,add);card.append(top,title,desc,time,actions);
   if(expandedResourceKey===key){card.classList.add('expanded');card.append(buildInlineDetail(r));}
   root.append(card);
  });
@@ -276,7 +276,7 @@ function startNewSession(){
 }
 document.getElementById('newSession').addEventListener('click',startNewSession);
 document.getElementById('newSessionAfter').addEventListener('click',startNewSession);
-document.getElementById('reviewSummary').addEventListener('click',()=>showView('report'));
+document.getElementById('reviewSummary').addEventListener('click',()=>{if(activeActivity){const finish=confirm('An activity timer is still running. Select OK to finish the activity and review your summary, or Cancel to keep timing.');if(!finish)return;finishActivity();}showView('report');});
 document.getElementById('submitReport').addEventListener('click',()=>{
  const topic=document.getElementById('topic').value.trim();
  const notes=['teachingNotes','languageNotes','cultureNotes'].some(id=>document.getElementById(id).value.trim());
