@@ -131,6 +131,65 @@ const demoIntents = [
  {terms:['culture','small talk','cross cultural','american'],area:'Culture',ids:[],reply:'Use a comparison activity: discuss how a classroom or social situation might vary across communities, and invite your ITA to share their own experience. Avoid treating any culture as having one fixed set of rules.'},
  {terms:['feedback','participation','engage','teaching strategy'],area:'Teaching',ids:['feedback-phrases','think-pair-share'],reply:'Try a low-stakes participation strategy and give feedback that identifies a specific strength plus a next step. Invite the ITA to rehearse the wording aloud.'}
 ];
+// Conversation requests are handled separately from TLC resource matching.
+// Suggestions are drawn from the same 30 prompts displayed in Conversations.
+function isConversationRequest(question){
+ const q=question.toLowerCase();
+ return /\b(convo|conversation|chat|chit\s?chat|ice\s?breaker|icebreaker|rapport|check\s?in|small\s?talk|talk about|talking points?|conversation starters?|discussion topics?|get to know|catch up)\b/i.test(q);
+}
+function conversationSuggestions(question){
+ const q=question.toLowerCase();
+ let category='';
+ if(/\b(usc|campus|university|trojan)\b/.test(q))category='campus';
+ else if(/\b(los angeles|\bla\b|neighborhood|food|restaurant|beach|museum|metro)\b/.test(q))category='la';
+ else if(/\b(research|teaching|academic|class|course)\b/.test(q))category='academic';
+ else if(/\b(cultur|tradition|custom|holiday)\b/.test(q))category='culture';
+ else if(/\b(hobby|music|movie|weekend|free time|interest)\b/.test(q))category='everyday';
+ else if(/\b(check|week|how are|catch up)\b/.test(q))category='checkin';
+ const matching=conversationPrompts.map((p,i)=>({...p,index:i}));
+ const choices=category?matching.filter(p=>p.cat===category):matching.filter(p=>['checkin','everyday','campus','academic'].includes(p.cat));
+ // Pick varied examples for general requests, rather than only the first category.
+ if(!category){const selected=[];for(const cat of ['checkin','everyday','campus']){const item=choices.find(p=>p.cat===cat);if(item)selected.push(item);}return selected;}
+ return choices.slice(0,3);
+}
+function viewSuggestedConversation(prompt){
+ showView('connection');
+ document.getElementById('conversationCategory').value=prompt.cat;
+ document.getElementById('conversationSearch').value='';
+ document.querySelectorAll('[data-conversation-area]').forEach(b=>{
+  const selected=b.dataset.conversationArea===prompt.cat;
+  b.classList.toggle('active',selected);
+  b.setAttribute('aria-pressed',String(selected));
+ });
+ expandedConversation=prompt.index;
+ renderConversation();
+ const card=[...document.querySelectorAll('.conversation-card')].find(c=>c.querySelector('h3')?.textContent===prompt.question);
+ card?.scrollIntoView({behavior:'smooth',block:'center'});
+ card?.querySelector('button')?.focus({preventScroll:true});
+}
+function appendConversationRecommendations(bubble,question){
+ const heading=document.createElement('p');heading.className='ai-resource-heading';heading.textContent='Conversation starters from the Conversations library';bubble.append(heading);
+ for(const prompt of conversationSuggestions(question)){
+  const line=document.createElement('div');line.className='ai-resource-line ai-recommendation';
+  const content=document.createElement('div');const label=document.createElement('strong');label.textContent=prompt.question;
+  const detail=document.createElement('p');detail.textContent='Follow-up: '+prompt.follow;
+  content.append(label,detail);
+  const actions=document.createElement('div');actions.className='resource-actions';
+  const view=document.createElement('button');view.type='button';view.className='secondary small';view.textContent='View Conversation';view.addEventListener('click',()=>viewSuggestedConversation(prompt));
+  actions.append(view);line.append(content,actions);bubble.append(line);
+ }
+ const actions=document.createElement('div');actions.className='resource-actions';
+ const start=document.createElement('button');start.type='button';start.className='primary small';
+ start.textContent=activeActivity?.area==='Conversation'?'Finish Conversation':'Start Conversation';
+ start.addEventListener('click',()=>{
+  if(activeActivity?.area==='Conversation')finishActivity();
+  else startActivity('Conversation',{id:'conversation',title:'Conversation & Connection'});
+  renderConversation();
+  start.textContent=activeActivity?.area==='Conversation'?'Finish Conversation':'Start Conversation';
+ });
+ const browse=document.createElement('button');browse.type='button';browse.className='secondary small';browse.textContent='Browse all conversations';browse.addEventListener('click',()=>showView('connection'));
+ actions.append(start,browse);bubble.append(actions);
+}
 function demoMatch(text){const q=text.toLowerCase();let best=null,score=0;for(const item of demoIntents){let n=0;for(const term of item.terms){if(q.includes(term))n+=term.includes(' ')?3:2;}if(n>score){score=n;best=item;}}return score?best:null;}
 function appendAiBubble(role,text){const root=document.getElementById('aiMessages');const box=document.createElement('div');box.className='ai-bubble '+role;const name=document.createElement('strong');name.textContent=role==='user'?'You':'TLC Assistant';const p=document.createElement('p');p.textContent=text;box.append(name,p);root.append(box);root.scrollTop=root.scrollHeight;return box;}
 function demoResourceFor(id){return teachingResources.find(r=>r.id===id)||languageResources.find(r=>r.id===id)||cultureResources.find(r=>r.id===id);}
@@ -138,6 +197,12 @@ function demoLogFor(id){if(teachingResources.some(r=>r.id===id))return {log:teac
 function sendDemoQuestion(question){
  const q=question.trim();if(!q)return;appendAiBubble('user',q);
  const outOfScope=/\b(sky|weather|temperature|forecast|sports scores?|stock price|celebrity|movie review|joke|recipe|politics)\b/i.test(q);
+ if(!outOfScope&&isConversationRequest(q)){
+  const bubble=appendAiBubble('assistant','Here are some conversation ideas you can explore with your ITA. You can start conversation timing here, browse the prompts, and summarize what you discussed later in Session Notes.');
+  appendConversationRecommendations(bubble,q);
+  document.getElementById('aiMessages').scrollTop=document.getElementById('aiMessages').scrollHeight;
+  return;
+ }
  const match=outOfScope?null:demoMatch(q);
  if(!match){appendAiBubble('assistant','I can only help with questions related to the uSC/ITA program, including teaching strategies, English-language practice, academic communication, and USC or Los Angeles cultural activities. Please ask a question about one of those topics.');return;}
  const bubble=appendAiBubble('assistant',match.reply);let ids=match.ids;
