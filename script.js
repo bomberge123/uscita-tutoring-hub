@@ -210,18 +210,36 @@ goalSave.addEventListener('click',()=>{if(!goalInput.value.trim()){document.getE
 goalInput.addEventListener('input',()=>{document.getElementById('goalSaved').textContent='';goalResults.replaceChildren();});
 // Conversation & Connection: opt-in prompts and time, separate from TLC focus totals.
 const conversationPrompts=[
- {cat:'checkin',label:'Weekly check-ins',question:'What was a highlight of your week?',follow:'What made that moment memorable?'},
- {cat:'checkin',label:'Weekly check-ins',question:'What is something you are looking forward to?',follow:'Is there anything you would like support with this week?'},
- {cat:'campus',label:'USC & campus life',question:'Have you discovered a favorite spot on campus?',follow:'What makes it a good place to study or relax?'},
- {cat:'campus',label:'USC & campus life',question:'Have you attended an interesting USC event recently?',follow:'What would you recommend to someone new to campus?'},
- {cat:'la',label:'Los Angeles',question:'Is there an LA neighborhood or place you would like to explore?',follow:'What would you like to see or try there?'},
- {cat:'la',label:'Los Angeles',question:'Have you tried any new food or restaurants around LA?',follow:'What did you enjoy or find surprising?'},
- {cat:'everyday',label:'Everyday interests',question:'Have you watched or read anything interesting lately?',follow:'Would you recommend it? Why?'},
- {cat:'everyday',label:'Everyday interests',question:'What do you enjoy doing when you have free time?',follow:'How did you first become interested in it?'},
- {cat:'academic',label:'Academic life',question:'What part of your research or teaching has been most interesting lately?',follow:'How would you explain it to someone outside your field?'},
- {cat:'academic',label:'Academic life',question:'What has been a rewarding teaching experience recently?',follow:'What made it work well?'},
- {cat:'culture',label:'Cultural exchange',question:'Have you noticed different classroom habits across places you have studied?',follow:'Which differences do you find helpful or interesting?'},
- {cat:'culture',label:'Cultural exchange',question:'Is there a celebration or tradition you enjoy sharing with others?',follow:'How would you introduce it to someone unfamiliar with it?'}
+ {cat:"checkin",label:"Weekly check-ins",question:"What was a highlight of your week?",follow:"What made that moment memorable?"},
+ {cat:"checkin",label:"Weekly check-ins",question:"What is something you are looking forward to?",follow:"Is there anything you would like support with this week?"},
+ {cat:"checkin",label:"Weekly check-ins",question:"What has been keeping you busy outside of classes?",follow:"What has helped you manage your schedule?"},
+ {cat:"checkin",label:"Weekly check-ins",question:"What is one small win you had recently?",follow:"How did you celebrate or recognize it?"},
+ {cat:"checkin",label:"Weekly check-ins",question:"What is something new you learned this week?",follow:"Was it something you expected to learn?"},
+ {cat:"campus",label:"USC & campus life",question:"Have you discovered a favorite spot on campus?",follow:"What makes it a good place to study or relax?"},
+ {cat:"campus",label:"USC & campus life",question:"Have you attended an interesting USC event recently?",follow:"What would you recommend to someone new to campus?"},
+ {cat:"campus",label:"USC & campus life",question:"Which campus resource have you found most useful?",follow:"How did you discover it?"},
+ {cat:"campus",label:"USC & campus life",question:"What would you show a friend visiting USC for the first time?",follow:"What makes that place special to you?"},
+ {cat:"campus",label:"USC & campus life",question:"Are there any USC clubs or activities you would like to try?",follow:"What interests you about them?"},
+ {cat:"la",label:"Los Angeles",question:"Is there an LA neighborhood or place you would like to explore?",follow:"What would you like to see or try there?"},
+ {cat:"la",label:"Los Angeles",question:"Have you tried any new food or restaurants around LA?",follow:"What did you enjoy or find surprising?"},
+ {cat:"la",label:"Los Angeles",question:"What is one thing about Los Angeles that surprised you?",follow:"Has your impression changed over time?"},
+ {cat:"la",label:"Los Angeles",question:"If you planned a free afternoon in LA, where would you go?",follow:"How would you get there?"},
+ {cat:"la",label:"Los Angeles",question:"Have you visited a museum, park, or beach in the area?",follow:"What would you tell someone planning their first visit?"},
+ {cat:"everyday",label:"Everyday interests",question:"Have you watched or read anything interesting lately?",follow:"Would you recommend it? Why?"},
+ {cat:"everyday",label:"Everyday interests",question:"What do you enjoy doing when you have free time?",follow:"How did you first become interested in it?"},
+ {cat:"everyday",label:"Everyday interests",question:"Is there a hobby or skill you would like to learn?",follow:"What would be a good first step?"},
+ {cat:"everyday",label:"Everyday interests",question:"What kind of music or podcasts have you enjoyed recently?",follow:"What do you like about them?"},
+ {cat:"everyday",label:"Everyday interests",question:"What is a favorite meal you like to cook or eat?",follow:"Is there a story or tradition connected to it?"},
+ {cat:"academic",label:"Academic life",question:"What part of your research or teaching has been most interesting lately?",follow:"How would you explain it to someone outside your field?"},
+ {cat:"academic",label:"Academic life",question:"What has been a rewarding teaching experience recently?",follow:"What made it work well?"},
+ {cat:"academic",label:"Academic life",question:"What is a teaching skill you would like to improve this semester?",follow:"What is one small way to practice it?"},
+ {cat:"academic",label:"Academic life",question:"What question have students asked that made you think differently?",follow:"How did you respond?"},
+ {cat:"academic",label:"Academic life",question:"What helps you feel prepared before a presentation or class?",follow:"Is there a preparation habit you want to try?"},
+ {cat:"culture",label:"Cultural exchange",question:"Have you noticed different classroom habits across places you have studied?",follow:"Which differences do you find helpful or interesting?"},
+ {cat:"culture",label:"Cultural exchange",question:"Is there a celebration or tradition you enjoy sharing with others?",follow:"How would you introduce it to someone unfamiliar with it?"},
+ {cat:"culture",label:"Cultural exchange",question:"Have you encountered a phrase or expression that was new to you?",follow:"What context helped you understand it?"},
+ {cat:"culture",label:"Cultural exchange",question:"What is one custom you have learned about from someone else?",follow:"What questions would you like to ask about it?"},
+ {cat:"culture",label:"Cultural exchange",question:"How do people usually start conversations in different places you know?",follow:"What similarities or differences have you noticed?"}
 ];
 const conversationLogKey='uscita-conversation-prompts-v13';
 let conversationPromptLog=[];
