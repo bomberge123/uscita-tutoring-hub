@@ -150,3 +150,6 @@ button,.primary,.secondary,.nav,.finder-chip{min-height:40px}
 .ai-combined .ai-footer{order:5;margin:0}
 .ai-combined .ai-bubble{max-width:min(92%,650px)}
 @media(max-width:600px){.ai-combined .ai-messages{height:300px}.ai-combined{padding:14px}}
+
+/* Version 21: conversation prompts are browsing-only */
+.conversation-custom-panel input{width:100%;max-width:100%}
