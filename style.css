@@ -139,22 +139,14 @@ button,.primary,.secondary,.nav,.finder-chip{min-height:40px}
 @media(max-width:600px){.layout{padding:0 12px}.panel,.resource-card,.tlc-feature{padding:16px}.session-command{grid-template-columns:minmax(0,1fr)!important}.session-goal{align-items:stretch}.session-goal input{width:100%}.summary-actions button{max-width:100%}.ai-resource-line{flex-wrap:wrap}.timer-actions{width:100%}.global-activity-banner{overflow-wrap:anywhere}}
 @media(max-width:400px){.focus-line{flex-wrap:wrap}.resource-actions button{flex:1 1 auto}.nav{padding:11px}.clock{font-size:clamp(28px,8vw,42px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
-.skip-link {
-  position: fixed;
-  top: -100px;
-  left: 16px;
-  z-index: 9999;
-  padding: 12px 18px;
-  background: #990000;
-  color: #ffffff;
-  border-radius: 8px;
-  font-weight: 600;
-  text-decoration: none;
-}
 
-.skip-link:focus,
-.skip-link:focus-visible {
-  top: 16px;
-  outline: 3px solid #FFCC00;
-  outline-offset: 3px;
-}
+/* Version 20: one cohesive chat workspace */
+.ai-combined{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ai-combined .ai-messages{order:0;min-height:220px;height:clamp(240px,38vh,430px);max-height:none;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:16px;scroll-behavior:auto}
+.ai-combined .ai-form{order:1;margin:0}
+.ai-combined .ai-form + p{order:2;margin:0}
+.ai-combined .ai-try-label{order:3;margin:0}
+.ai-combined .ai-prompts{order:4;margin:0}
+.ai-combined .ai-footer{order:5;margin:0}
+.ai-combined .ai-bubble{max-width:min(92%,650px)}
+@media(max-width:600px){.ai-combined .ai-messages{height:300px}.ai-combined{padding:14px}}
