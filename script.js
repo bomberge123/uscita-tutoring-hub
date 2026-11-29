@@ -120,7 +120,19 @@ function demoMatch(text){const q=text.toLowerCase();let best=null,score=0;for(co
 function appendAiBubble(role,text){const root=document.getElementById('aiMessages');const box=document.createElement('div');box.className='ai-bubble '+role;const name=document.createElement('strong');name.textContent=role==='user'?'You':'TLC Assistant';const p=document.createElement('p');p.textContent=text;box.append(name,p);root.append(box);box.scrollIntoView({behavior:'smooth',block:'nearest'});return box;}
 function demoResourceFor(id){return teachingResources.find(r=>r.id===id)||languageResources.find(r=>r.id===id)||cultureResources.find(r=>r.id===id);}
 function demoLogFor(id){if(teachingResources.some(r=>r.id===id))return {log:teachingLog,toggle:toggleTeachingLog};if(languageResources.some(r=>r.id===id))return {log:languageLog,toggle:toggleLanguageLog};return {log:cultureLog,toggle:toggleCultureLog};}
-function sendDemoQuestion(question){const q=question.trim();if(!q)return;appendAiBubble('user',q);const outOfScope=/\b(sky|weather|temperature|forecast|sports scores?|stock price|celebrity|movie review|joke|recipe|politics)\b/i.test(q);const match=outOfScope?null:demoMatch(q);if(!match){appendAiBubble('assistant','I can only help with questions related to the uSC/ITA program, including teaching strategies, English-language practice, academic communication, and USC or Los Angeles cultural activities. Please ask a question about one of those topics.');return;}const bubble=appendAiBubble('assistant',match.reply);let ids=match.ids;if(match.area==='Culture'){ids=cultureResources.filter(r=>r.tags.some(t=>['campus','la','transport','academic'].includes(t))).slice(0,2).map(r=>r.id);}if(ids.length){const heading=document.createElement('p');heading.className='ai-resource-heading';heading.textContent='Suggested activities — choose one to log:';bubble.append(heading);ids.forEach(id=>{const r=demoResourceFor(id);if(!r)return;const line=document.createElement('div');line.className='ai-resource-line';const label=document.createElement('span');label.textContent=r.title+' · '+r.mins+' min suggested';const add=document.createElement('button');add.type='button';add.className='secondary small';function sync(){add.textContent=demoLogFor(id).log.includes(id)?'✓ Added':'Add to session';}sync();add.addEventListener('click',()=>{demoLogFor(id).toggle(id);sync();});line.append(label,add);bubble.append(line);});}}
+function sendDemoQuestion(question){
+ const q=question.trim();if(!q)return;appendAiBubble('user',q);
+ const outOfScope=/\b(sky|weather|temperature|forecast|sports scores?|stock price|celebrity|movie review|joke|recipe|politics)\b/i.test(q);
+ const match=outOfScope?null:demoMatch(q);
+ if(!match){appendAiBubble('assistant','I can only help with questions related to the uSC/ITA program, including teaching strategies, English-language practice, academic communication, and USC or Los Angeles cultural activities. Please ask a question about one of those topics.');return;}
+ const bubble=appendAiBubble('assistant',match.reply);let ids=match.ids;
+ if(match.area==='Culture')ids=cultureResources.filter(r=>r.tags.some(t=>['campus','la','transport','academic'].includes(t))).slice(0,2).map(r=>r.id);
+ if(ids.length){const heading=document.createElement('p');heading.className='ai-resource-heading';heading.textContent='Recommended TLC activities';bubble.append(heading);
+ ids.forEach(id=>{const r=demoResourceFor(id);if(!r)return;const area=teachingResources.includes(r)?'Teaching':languageResources.includes(r)?'Language':'Culture';const line=document.createElement('div');line.className='ai-resource-line ai-recommendation';
+ const content=document.createElement('div');content.append(areaTag(area));const name=document.createElement('strong');name.textContent=r.title;const desc=document.createElement('p');desc.textContent=r.summary;content.append(name,desc);
+ const actions=document.createElement('div');actions.className='resource-actions';const view=document.createElement('button');view.type='button';view.className='secondary small';view.textContent='View activity';view.addEventListener('click',()=>openUnifiedResource(area,id));
+ const add=document.createElement('button');add.type='button';add.className='secondary small';function sync(){add.textContent=demoLogFor(id).log.includes(id)?'✓ Added':'Add to session';}sync();add.addEventListener('click',()=>{demoLogFor(id).toggle(id);sync();});actions.append(view,add);line.append(content,actions);bubble.append(line);});}
+}
 document.getElementById('aiForm').addEventListener('submit',event=>{event.preventDefault();const field=document.getElementById('aiInput');sendDemoQuestion(field.value);field.value='';field.focus();});
 document.querySelectorAll('[data-ai-prompt]').forEach(button=>button.addEventListener('click',()=>sendDemoQuestion(button.dataset.aiPrompt)));
 document.getElementById('aiClear').addEventListener('click',()=>{const root=document.getElementById('aiMessages');root.replaceChildren();appendAiBubble('assistant','Conversation cleared. Choose a prompt to explore another example.');});
@@ -133,32 +145,46 @@ document.getElementById('globalFinishActivity').addEventListener('click', finish
 const teachingReferenceLinks={"scaffolding": ["https://poorvucenter.yale.edu/", "Yale Poorvu Center \u2014 teaching resources"], "worked-examples": ["https://www.cmu.edu/teaching/", "CMU Eberly Center \u2014 teaching principles"], "think-pair-share": ["https://www.cmu.edu/teaching/", "CMU Eberly Center \u2014 active learning"], "retrieval": ["https://www.learningscientists.org/retrieval-practice", "The Learning Scientists \u2014 retrieval practice"], "concept-map": ["https://www.cmu.edu/teaching/", "CMU Eberly Center \u2014 teaching tools"], "whiteboard": ["https://www.cmu.edu/teaching/", "CMU Eberly Center \u2014 explanations"], "lesson-plan": ["https://www.cmu.edu/teaching/", "CMU Eberly Center \u2014 course design"], "exit-ticket": ["https://www.cmu.edu/teaching/", "CMU Eberly Center \u2014 assessment"], "office-roleplay": ["https://www.cmu.edu/teaching/", "CMU Eberly Center \u2014 student interactions"], "difficult-request": ["https://www.cmu.edu/teaching/", "CMU Eberly Center \u2014 student interactions"], "teachback": ["https://www.cmu.edu/teaching/", "CMU Eberly Center \u2014 assessment"], "feedback-phrases": ["https://www.cmu.edu/teaching/", "CMU Eberly Center \u2014 feedback"], "observation": ["https://www.cmu.edu/teaching/", "CMU Eberly Center \u2014 teaching observation"], "reflection": ["https://www.cmu.edu/teaching/", "CMU Eberly Center \u2014 teaching reflection"]};
 let currentArea='All';
 function allItems(){return [...teachingResources.map(r=>({...r,area:'Teaching'})),...languageResources.map(r=>({...r,area:'Language'})),...cultureResources.map(r=>({...r,area:'Culture'}))];}
+let expandedResourceKey=null;
+function areaTag(area){const tag=document.createElement('span');tag.className='tlc-category-tag '+area.toLowerCase();tag.textContent=area;return tag;}
+function resourceLogAccess(r){return r.area==='Teaching'?{get:()=>teachingLog,toggle:()=>toggleTeachingLog(r.id)}:r.area==='Language'?{get:()=>languageLog,toggle:()=>toggleLanguageLog(r.id)}:{get:()=>cultureLog,toggle:()=>toggleCultureLog(r.id)};}
+function buildInlineDetail(r){
+ const detail=document.createElement('div');detail.className='inline-resource-detail';
+ const heading=document.createElement('h4');heading.textContent='Try this with your ITA';detail.append(heading);
+ const ol=document.createElement('ol');r.steps.forEach(step=>{const li=document.createElement('li');li.textContent=step;ol.append(li);});detail.append(ol);
+ const reflection=document.createElement('p');const bold=document.createElement('strong');bold.textContent='Reflection: ';reflection.append(bold,document.createTextNode(r.reflect));detail.append(reflection);
+ const ref=r.area==='Teaching'?teachingReferenceLinks[r.id]:r.url?[r.url,r.link||'Related practice']:null;
+ if(ref){const link=document.createElement('a');link.href=ref[0];link.target='_blank';link.rel='noopener noreferrer';link.textContent='Related resource: '+ref[1]+' ↗';detail.append(link);}
+ else if(r.source){const source=document.createElement('small');source.textContent='Source: '+r.source;detail.append(source);}
+ const controls=document.createElement('div');controls.className='resource-actions';controls.append(activityButton(r.area,r));detail.append(controls);return detail;
+}
 function renderUnifiedLibrary(){
  const search=document.getElementById('allResourceSearch').value.toLowerCase().trim();
  const topic=document.getElementById('allSubcategory').value;
- const matches=allItems().filter(r=>(currentArea==='All'||r.area===currentArea)&&(topic==='all'||r.cat===topic)&&(`${r.title} ${r.summary} ${r.cat} ${r.tags.join(' ')}`).toLowerCase().includes(search));
- document.getElementById('allResourceCount').textContent=`${matches.length} of 45 resources`;
+ const matches=allItems().filter(r=>(currentArea==='All'||r.area===currentArea)&&(topic==='all'||r.cat===topic)&&(`${r.title} ${r.summary} ${r.cat} ${r.tags.join(' ')}`).toLowerCase().includes(search)).sort((a,b)=>a.title.localeCompare(b.title));
+ document.getElementById('allResourceCount').textContent=`${matches.length} of ${allItems().length} resources`;
  const root=document.getElementById('allResourceGrid');root.replaceChildren();
  if(!matches.length){root.textContent='No resources match your filters.';return;}
  matches.forEach(r=>{
-  const card=document.createElement('article');card.className='resource-card';
-  const tag=document.createElement('span');tag.className='resource-tag';tag.textContent=r.area+' · '+r.cat;
+  const key=r.area+':'+r.id,card=document.createElement('article');card.className='resource-card unified-resource-card';
+  const top=document.createElement('div');top.className='resource-card-top';top.append(areaTag(r.area));const sub=document.createElement('small');sub.textContent=r.cat;top.append(sub);
   const title=document.createElement('h3');title.textContent=r.title;
   const desc=document.createElement('p');desc.textContent=r.summary;
   const time=document.createElement('small');time.textContent=`Suggested: ${r.mins} min`;
   const actions=document.createElement('div');actions.className='resource-actions';
-  const view=document.createElement('button');view.className='secondary';view.textContent='View activity';view.addEventListener('click',()=>{
-   showView(r.area.toLowerCase());
-   if(r.area==='Teaching')openTeachingResource(r.id);
-   else if(r.area==='Language')openLanguageResource(r.id);
-   else openCultureResource(r.id);
-  });
-  const add=document.createElement('button');add.className='primary';
-  const log=()=>r.area==='Teaching'?teachingLog:r.area==='Language'?languageLog:cultureLog;
-  const toggle=()=>r.area==='Teaching'?toggleTeachingLog(r.id):r.area==='Language'?toggleLanguageLog(r.id):toggleCultureLog(r.id);
-  const update=()=>{add.textContent=log().includes(r.id)?'✓ Added':'＋ Add to session';add.setAttribute('aria-pressed',String(log().includes(r.id)));};
-  update();add.addEventListener('click',()=>{toggle();update();});actions.append(view,add);card.append(tag,title,desc,time,actions);root.append(card);
+  const view=document.createElement('button');view.className='secondary';view.textContent=expandedResourceKey===key?'Close activity':'View activity';view.setAttribute('aria-expanded',String(expandedResourceKey===key));view.addEventListener('click',()=>{expandedResourceKey=expandedResourceKey===key?null:key;renderUnifiedLibrary();});
+  const add=document.createElement('button');add.className='primary';const access=resourceLogAccess(r);
+  const update=()=>{add.textContent=access.get().includes(r.id)?'✓ Added':'＋ Add to session';add.setAttribute('aria-pressed',String(access.get().includes(r.id)));};
+  update();add.addEventListener('click',()=>{access.toggle();update();});actions.append(view,add);card.append(top,title,desc,time,actions);
+  if(expandedResourceKey===key){card.classList.add('expanded');card.append(buildInlineDetail(r));}
+  root.append(card);
  });
+}
+function openUnifiedResource(area,id){
+ expandedResourceKey=area+':'+id;
+ document.getElementById('allResourceSearch').value='';selectUnifiedArea('All');showView('tlc');
+ const card=[...document.querySelectorAll('.unified-resource-card')].find(el=>el.querySelector('h3')?.textContent===allItems().find(r=>r.area===area&&r.id===id)?.title);
+ if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
 }
 function selectUnifiedArea(area){currentArea=area;document.querySelectorAll('.area-filter').forEach(b=>{b.classList.toggle('active',b.dataset.area===area);b.setAttribute('aria-pressed',String(b.dataset.area===area));});
  const select=document.getElementById('allSubcategory');select.replaceChildren();const opt=document.createElement('option');opt.value='all';opt.textContent='All topics';select.append(opt);
@@ -168,6 +194,20 @@ document.getElementById('allResourceSearch').addEventListener('input',renderUnif
 document.getElementById('allSubcategory').addEventListener('change',renderUnifiedLibrary);
 document.querySelectorAll('[data-tlc-filter]').forEach(b=>b.addEventListener('click',()=>selectUnifiedArea(b.dataset.tlcFilter)));
 selectUnifiedArea('All');
+// Goal recommendations use the same curated library as the assistant.
+const goalInput=document.getElementById('sessionGoal');
+const goalResults=document.getElementById('goalRecommendations');
+const goalSave=document.getElementById('saveGoal');
+function recommendGoal(){
+ const text=goalInput.value.toLowerCase().trim();goalResults.replaceChildren();if(!text)return;
+ const terms=text.match(/[a-z]{3,}/g)||[];
+ const scored=allItems().map(r=>{const hay=(r.title+' '+r.summary+' '+r.tags.join(' ')+' '+r.cat).toLowerCase();let score=0;for(const word of terms){if(hay.includes(word))score+=word.length>=6?2:1;}return {r,score};}).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.r.title.localeCompare(b.r.title)).slice(0,3);
+ const heading=document.createElement('strong');heading.textContent='Suggested activities for your goal';goalResults.append(heading);
+ if(!scored.length){const msg=document.createElement('p');msg.textContent='No close matches yet. Try mentioning a skill such as pronunciation, grammar, classroom participation, or culture.';goalResults.append(msg);return;}
+ for(const {r} of scored){const row=document.createElement('div');row.className='goal-recommendation';row.append(areaTag(r.area));const name=document.createElement('span');name.textContent=r.title;const view=document.createElement('button');view.className='secondary small';view.type='button';view.textContent='View';view.addEventListener('click',()=>openUnifiedResource(r.area,r.id));row.append(name,view);goalResults.append(row);}
+}
+goalSave.addEventListener('click',()=>{if(!goalInput.value.trim()){document.getElementById('goalSaved').textContent='Enter a goal first.';return;}saveNotes();document.getElementById('goalSaved').textContent='✓ Goal saved';recommendGoal();});
+goalInput.addEventListener('input',()=>{document.getElementById('goalSaved').textContent='';goalResults.replaceChildren();});
 // Keep draft data on refresh; new session explicitly clears it after confirmation.
 function startNewSession(){
  if(!confirm('Start a new session? This will clear the current timer, notes, TLC time, selected resources, and chat. Copy your report first if needed.'))return;
@@ -175,7 +215,7 @@ function startNewSession(){
  fields.forEach(id=>{document.getElementById(id).value='';});
  activityHistory=[];activeActivity=null;recalcTracked();saveActivity();
  teachingLog=[];languageLog=[];cultureLog=[];saveTeachingLog();saveLanguageLog();saveCultureLog();
- localStorage.removeItem(storageKey);document.getElementById('goalSaved').textContent='';
+ localStorage.removeItem(storageKey);document.getElementById('goalSaved').textContent='';goalResults.replaceChildren();expandedResourceKey=null;
  const email=document.getElementById('uscEmail');if(email)email.value='';
  const chat=document.getElementById('aiMessages');chat.replaceChildren();appendAiBubble('assistant','How can I support your Teaching, Language, or Culture session?');
  document.getElementById('submissionStatus').textContent='';document.getElementById('copyStatus').textContent='';
