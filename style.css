@@ -115,3 +115,11 @@ aside{position:sticky;top:18px;box-shadow:var(--shadow);border-color:var(--line)
 .ai-combined .ai-prompts{display:flex;flex-wrap:wrap;gap:8px;}
 .unified-resource-card .resource-actions{flex-wrap:wrap;}
 @media(max-width:760px){.conversation-quick-actions{grid-template-columns:1fr;}}
+
+/* Version 18: keyboard and assistive-technology access */
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.skip-link{position:fixed;z-index:9999;top:8px;left:12px;transform:translateY(-150%);padding:12px 18px;background:#fff;color:#990000;border:3px solid #990000;border-radius:8px;font-weight:800}
+.skip-link:focus{transform:translateY(0)}
+:where(button,a,input,select,textarea,[tabindex="0"]):focus-visible{outline:3px solid #8a5700!important;outline-offset:3px!important}
+.view:focus,.view h2:focus,#main-content:focus{outline:none}
+@media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
