@@ -139,3 +139,22 @@ button,.primary,.secondary,.nav,.finder-chip{min-height:40px}
 @media(max-width:600px){.layout{padding:0 12px}.panel,.resource-card,.tlc-feature{padding:16px}.session-command{grid-template-columns:minmax(0,1fr)!important}.session-goal{align-items:stretch}.session-goal input{width:100%}.summary-actions button{max-width:100%}.ai-resource-line{flex-wrap:wrap}.timer-actions{width:100%}.global-activity-banner{overflow-wrap:anywhere}}
 @media(max-width:400px){.focus-line{flex-wrap:wrap}.resource-actions button{flex:1 1 auto}.nav{padding:11px}.clock{font-size:clamp(28px,8vw,42px)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 9999;
+  padding: 12px 18px;
+  background: #990000;
+  color: #ffffff;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 16px;
+  outline: 3px solid #FFCC00;
+  outline-offset: 3px;
+}
