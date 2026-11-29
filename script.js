@@ -9,7 +9,7 @@ function formatTime(t){const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60
 function updateClock(){clock.textContent=formatTime(totalSeconds());}
 startBtn.addEventListener('click',()=>{if(startedAt===null){startedAt=Date.now();interval=setInterval(updateClock,250);startBtn.textContent='Pause';status.textContent='Session in progress';}else{elapsed=totalSeconds();startedAt=null;clearInterval(interval);startBtn.textContent='Resume';status.textContent='Paused';}updateClock();});
 document.getElementById('resetBtn').addEventListener('click',()=>{if(totalSeconds()>0&&!confirm('Reset the session stopwatch?'))return;elapsed=0;startedAt=null;clearInterval(interval);startBtn.textContent='Start session';status.textContent='Ready to begin';updateClock();});
-const fields=['sessionGoal','topic','teachingNotes','languageNotes','cultureNotes','nextSteps','teachingMinutes','languageMinutes','cultureMinutes'];
+const fields=['sessionGoal','topic','teachingNotes','languageNotes','cultureNotes','conversationNotes','nextSteps','teachingMinutes','languageMinutes','cultureMinutes'];
 const storageKey='uscita-hub-demo-notes-v1';
 try{const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');fields.forEach(id=>{document.getElementById(id).value=saved[id]||'';});}catch(e){console.warn('Local notes could not be loaded',e);}
 function saveNotes(){renderFocus();const values=Object.fromEntries(fields.map(id=>[id,document.getElementById(id).value]));try{localStorage.setItem(storageKey,JSON.stringify(values));document.getElementById('saved').textContent='Notes saved on this device.';}catch(e){document.getElementById('saved').textContent='Unable to save notes in this browser.';}}
@@ -20,7 +20,7 @@ function getFocus(){const vals=areas.map(a=>({...a,minutes:Math.max(0,Math.min(9
 function makeBars(target){const {vals,sum}=getFocus();const el=document.getElementById(target);el.replaceChildren();vals.forEach(a=>{const wrapper=document.createElement('div');wrapper.className='focus-row';const line=document.createElement('div');line.className='focus-line';const label=document.createElement('span');label.textContent=a.name;const value=document.createElement('span');value.textContent=`${a.minutes} min · ${Math.round(a.pct)}%`;line.append(label,value);const track=document.createElement('div');track.className='bar-track';const fill=document.createElement('div');fill.className='bar-fill';fill.style.width=a.pct+'%';fill.style.background=a.color;track.append(fill);wrapper.append(line,track);el.append(wrapper);});return sum;}
 function renderMiniFocus(){const root=document.getElementById('miniFocusBars');if(!root)return;const {vals,sum}=getFocus();root.replaceChildren();for(const a of vals){const row=document.createElement('div');row.className='mini-focus-row';const name=document.createElement('span');name.textContent=a.name;const track=document.createElement('div');track.className='mini-track';const fill=document.createElement('div');fill.className='mini-fill';fill.style.width=a.pct+'%';fill.style.background=a.color;track.append(fill);const value=document.createElement('span');value.textContent=`${Math.round(a.pct)}%`;row.append(name,track,value);root.append(row);}document.getElementById('miniFocusSummary').textContent=`${sum} min recorded · completed activities + manual entries`;}
 function renderFocus(){const sum=makeBars('focusBars');renderMiniFocus();document.getElementById('focusSummary').textContent=`${sum} estimated TLC minutes recorded${sum?'':' — enter minutes to see your breakdown'}.`;}
-function report(){const get=id=>document.getElementById(id).value.trim()||'Not entered';const {vals,sum}=getFocus();const focus=vals.map(a=>`${a.name}: ${a.minutes} min (${Math.round(a.pct)}%)`).join('\n');return `uSC / ITA SESSION REPORT\nSession duration: ${formatTime(totalSeconds())}\nEstimated TLC activity time: ${sum} minutes\n${focus}\nSession goal: ${get('sessionGoal')}\nTopic: ${get('topic')}\n\nTEACHING\n${get('teachingNotes')}\n\nLANGUAGE\n${get('languageNotes')}\n\nCULTURE\n${get('cultureNotes')}\n\nNEXT STEPS\n${get('nextSteps')}\n\nACTIVITY TIME LOG\n${activityHistory.map(a=>`- ${a.area}: ${a.title} (${Math.round(a.seconds/60)} min)`).join('\n')||'No completed timed activities'}\n\nRESOURCES USED\n${getResourceReport()}\n\nNot submitted to USC.`;}
+function report(){const get=id=>document.getElementById(id).value.trim()||'Not entered';const {vals,sum}=getFocus();const focus=vals.map(a=>`${a.name}: ${a.minutes} min (${Math.round(a.pct)}%)`).join('\n');return `uSC / ITA SESSION REPORT\nSession duration: ${formatTime(totalSeconds())}\nEstimated TLC activity time: ${sum} minutes\n${focus}\nSession goal: ${get('sessionGoal')}\nTopic: ${get('topic')}\n\nTEACHING\n${get('teachingNotes')}\n\nLANGUAGE\n${get('languageNotes')}\n\nCULTURE\n${get('cultureNotes')}\n\nCONVERSATION & CONNECTION\n${get('conversationNotes')}\nPrompts used: ${conversationPromptLog.map(x=>x.question).join(' | ')||'None recorded'}\nConversation time: ${Math.round(activityHistory.filter(x=>x.area==='Conversation').reduce((n,x)=>n+x.seconds,0)/60)} min\n\nNEXT STEPS\n${get('nextSteps')}\n\nACTIVITY TIME LOG\n${activityHistory.map(a=>`- ${a.area}: ${a.title} (${Math.round(a.seconds/60)} min)`).join('\n')||'No completed timed activities'}\n\nRESOURCES USED\n${getResourceReport()}\n\nNot submitted to USC.`;}
 function renderReport(){const sum=makeBars('reportBars');document.getElementById('reportFocusSummary').textContent=`${sum} estimated TLC minutes recorded. This is a descriptive breakdown, not a performance rating.`;document.getElementById('reportText').textContent=report();renderReportResourceLog();renderActivityHistory();}
 document.getElementById('copyReport').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(report());document.getElementById('copyStatus').textContent='Copied!';}catch(e){document.getElementById('copyStatus').textContent='Copy unavailable. Select the report text manually.';}});
 
@@ -208,12 +208,41 @@ function recommendGoal(){
 }
 goalSave.addEventListener('click',()=>{if(!goalInput.value.trim()){document.getElementById('goalSaved').textContent='Enter a goal first.';return;}saveNotes();document.getElementById('goalSaved').textContent='✓ Goal saved';recommendGoal();});
 goalInput.addEventListener('input',()=>{document.getElementById('goalSaved').textContent='';goalResults.replaceChildren();});
+// Conversation & Connection: opt-in prompts and time, separate from TLC focus totals.
+const conversationPrompts=[
+ {cat:'checkin',label:'Weekly check-ins',question:'What was a highlight of your week?',follow:'What made that moment memorable?'},
+ {cat:'checkin',label:'Weekly check-ins',question:'What is something you are looking forward to?',follow:'Is there anything you would like support with this week?'},
+ {cat:'campus',label:'USC & campus life',question:'Have you discovered a favorite spot on campus?',follow:'What makes it a good place to study or relax?'},
+ {cat:'campus',label:'USC & campus life',question:'Have you attended an interesting USC event recently?',follow:'What would you recommend to someone new to campus?'},
+ {cat:'la',label:'Los Angeles',question:'Is there an LA neighborhood or place you would like to explore?',follow:'What would you like to see or try there?'},
+ {cat:'la',label:'Los Angeles',question:'Have you tried any new food or restaurants around LA?',follow:'What did you enjoy or find surprising?'},
+ {cat:'everyday',label:'Everyday interests',question:'Have you watched or read anything interesting lately?',follow:'Would you recommend it? Why?'},
+ {cat:'everyday',label:'Everyday interests',question:'What do you enjoy doing when you have free time?',follow:'How did you first become interested in it?'},
+ {cat:'academic',label:'Academic life',question:'What part of your research or teaching has been most interesting lately?',follow:'How would you explain it to someone outside your field?'},
+ {cat:'academic',label:'Academic life',question:'What has been a rewarding teaching experience recently?',follow:'What made it work well?'},
+ {cat:'culture',label:'Cultural exchange',question:'Have you noticed different classroom habits across places you have studied?',follow:'Which differences do you find helpful or interesting?'},
+ {cat:'culture',label:'Cultural exchange',question:'Is there a celebration or tradition you enjoy sharing with others?',follow:'How would you introduce it to someone unfamiliar with it?'}
+];
+const conversationLogKey='uscita-conversation-prompts-v13';
+let conversationPromptLog=[];
+try{const stored=JSON.parse(localStorage.getItem(conversationLogKey)||'[]');if(Array.isArray(stored))conversationPromptLog=stored.filter(x=>x&&typeof x.question==='string');}catch(e){}
+let conversationIndex=0;
+function filteredPrompts(){const cat=document.getElementById('conversationCategory').value;return conversationPrompts.filter(p=>cat==='all'||p.cat===cat);}
+function renderConversation(){const list=filteredPrompts();conversationIndex=((conversationIndex%list.length)+list.length)%list.length;const p=list[conversationIndex];document.getElementById('conversationLabel').textContent=p.label;document.getElementById('conversationQuestion').textContent=p.question;document.getElementById('conversationFollowup').textContent='Follow-up: '+p.follow;const running=activeActivity?.area==='Conversation';document.getElementById('conversationTimeStatus').textContent=running?'Conversation timer running: '+formatTime(Math.floor((Date.now()-activeActivity.started)/1000)):'No conversation timer running.';document.getElementById('startConversation').disabled=running;document.getElementById('finishConversation').disabled=!running;}
+document.getElementById('conversationCategory').addEventListener('change',()=>{conversationIndex=0;renderConversation();});
+document.getElementById('nextPrompt').addEventListener('click',()=>{conversationIndex++;renderConversation();});
+document.getElementById('previousPrompt').addEventListener('click',()=>{conversationIndex--;renderConversation();});
+document.getElementById('logPrompt').addEventListener('click',()=>{const p=filteredPrompts()[conversationIndex];if(!conversationPromptLog.some(x=>x.question===p.question))conversationPromptLog.push({question:p.question,category:p.label});try{localStorage.setItem(conversationLogKey,JSON.stringify(conversationPromptLog));}catch(e){}document.getElementById('conversationFeedback').textContent='Added to your session report.';});
+document.getElementById('startConversation').addEventListener('click',()=>{startActivity('Conversation',{id:'conversation',title:'Conversation & Connection'});renderConversation();});
+document.getElementById('finishConversation').addEventListener('click',()=>{if(activeActivity?.area==='Conversation')finishActivity();renderConversation();});
+setInterval(()=>{if(document.getElementById('connection').classList.contains('active'))renderConversation();},1000);
+renderConversation();
 // Keep draft data on refresh; new session explicitly clears it after confirmation.
 function startNewSession(){
  if(!confirm('Start a new session? This will clear the current timer, notes, TLC time, selected resources, and chat. Copy your report first if needed.'))return;
  elapsed=0;startedAt=null;clearInterval(interval);interval=null;startBtn.textContent='Start session';status.textContent='Ready to begin';updateClock();
  fields.forEach(id=>{document.getElementById(id).value='';});
- activityHistory=[];activeActivity=null;recalcTracked();saveActivity();
+ activityHistory=[];activeActivity=null;recalcTracked();saveActivity();conversationPromptLog=[];localStorage.removeItem(conversationLogKey);conversationIndex=0;document.getElementById('conversationCategory').value='all';document.getElementById('conversationFeedback').textContent='';renderConversation();
  teachingLog=[];languageLog=[];cultureLog=[];saveTeachingLog();saveLanguageLog();saveCultureLog();
  localStorage.removeItem(storageKey);document.getElementById('goalSaved').textContent='';goalResults.replaceChildren();expandedResourceKey=null;
  const email=document.getElementById('uscEmail');if(email)email.value='';

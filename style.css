@@ -79,3 +79,17 @@ aside{position:sticky;top:18px;box-shadow:var(--shadow);border-color:var(--line)
 .session-goal{flex-wrap:wrap}.session-goal #saveGoal{white-space:nowrap}.goal-recommendations{display:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:-4px 0 12px;box-shadow:var(--shadow)}.goal-recommendations:not(:empty){display:block}
 .goal-recommendation{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eee}.goal-recommendation:last-child{border:0}.goal-recommendation span:nth-child(2){flex:1;font-size:13px}
 @media(max-width:750px){#allResourceGrid{grid-template-columns:1fr}.unified-resource-card.expanded{grid-column:span 1}.session-goal #saveGoal{align-self:flex-start}}
+
+/* Version 13: clean filter hierarchy and conversation workspace */
+.unified-controls{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:20px}
+.unified-controls .filter-group{display:flex;flex-direction:column;gap:9px}
+.unified-controls .control-label{font-size:13px;font-weight:750;color:#413b3d}
+.unified-controls .filter-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
+.unified-controls .filter-fields label{min-width:0;display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700}
+.unified-controls .filter-fields input,.unified-controls .filter-fields select{box-sizing:border-box;width:100%;height:46px;min-height:46px;margin:0;border:1px solid #d9c9c2;border-radius:10px;padding:0 13px;background:#fff;font:inherit;color:#2d2727}
+.conversation-panel{display:flex;flex-direction:column;gap:14px}.conversation-panel select{width:100%;max-width:400px;min-height:45px;border-radius:10px}
+.conversation-prompt{background:linear-gradient(125deg,#fffaf2,#fff);border:1px solid #e9d9c3;border-radius:15px;padding:22px}
+.conversation-prompt h3{font-size:21px;margin:9px 0}.conversation-prompt p{color:#60575a;margin:0}
+.conversation-kicker{color:#8e3430;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.conversation-actions{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:650px){.unified-controls .filter-fields{grid-template-columns:1fr}.conversation-actions button{flex:1}}
